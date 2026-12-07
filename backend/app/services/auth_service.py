@@ -7,10 +7,14 @@ from app.models.user import User
 from app.schemas.user import UserCreate, UserLogin, Token
 from app.utils.security import get_password_hash, verify_password, create_access_token, decode_access_token
 from app.database import get_db
+from app.config import settings
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token", auto_error=False)
 
 def register_user(db: Session, user_in: UserCreate) -> User:
+    if settings.DEMO_ADMIN_PASSWORD and user_in.role not in {None, "user", "rescue_team"}:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This role cannot self-register.")
+
     existing = db.query(User).filter(User.email == user_in.email).first()
     if existing:
         raise HTTPException(

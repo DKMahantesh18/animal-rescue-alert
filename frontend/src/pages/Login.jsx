@@ -66,7 +66,7 @@ const Login = () => {
 
   const fillDemoAccount = (demoEmail) => {
     setEmail(demoEmail);
-    setPassword('password123');
+    setPassword(demoEmail === 'admin@rescue.org' && import.meta.env.VITE_HOSTED_DEMO === 'true' ? '' : 'password123');
     setShowPassword(false);
     setError('');
   };

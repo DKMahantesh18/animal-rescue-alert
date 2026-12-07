@@ -1,7 +1,9 @@
 import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -112,7 +114,7 @@ def seed_db():
             # Demo Admin
             demo_admin_user = User(
                 email="admin@rescue.org",
-                hashed_password=get_password_hash("password123"),
+                hashed_password=get_password_hash(settings.DEMO_ADMIN_PASSWORD or "password123"),
                 full_name="System Administrator",
                 phone="+91 9800011122",
                 role="admin"
@@ -286,10 +288,30 @@ async def websocket_rescue_tracking(websocket: WebSocket, report_id: int):
     except Exception:
         rescue_ws_manager.disconnect(websocket, report_id)
 
-@app.get("/")
-def root():
+@app.get("/health")
+def health():
     return {
         "message": "Welcome to Animal Rescue Alert REST API",
         "docs": "/docs",
         "health": "OK"
     }
+
+
+@app.get("/")
+def root():
+    if settings.FRONTEND_DIST_DIR:
+        return FileResponse(Path(settings.FRONTEND_DIST_DIR) / "index.html", headers={"Cache-Control": "no-cache"})
+    return health()
+
+
+if settings.FRONTEND_DIST_DIR:
+    frontend_dir = Path(settings.FRONTEND_DIST_DIR)
+    frontend_index = frontend_dir / "index.html"
+    app.mount("/assets", StaticFiles(directory=frontend_dir / "assets"), name="frontend-assets")
+
+    @app.api_route("/{page_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    def frontend_page(request: Request, page_path: str):
+        reserved_prefixes = (settings.API_V1_STR.lstrip("/"), "uploads", "ws")
+        if page_path.split("/", 1)[0] in reserved_prefixes or "text/html" not in request.headers.get("accept", ""):
+            raise HTTPException(status_code=404, detail="Not Found")
+        return FileResponse(frontend_index, headers={"Cache-Control": "no-cache"})

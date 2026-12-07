@@ -69,6 +69,12 @@ Run the entire stack with a single command:
 docker-compose up --build
 ```
 
+### Free online demo
+
+[Set up the demo on Render](https://render.com/deploy?repo=https://github.com/DKMahantesh18/animal-rescue-alert). Sign in, connect this repository, and review the Blueprint. It defines one **Free** web service that serves both the website and the API.
+
+Use fictional reports and sample photos. Render can clear the demo's database and photos on restart. Use the **Citizen** and **Rescue team** buttons on the sign-in page to try those roles. The hosted admin password is generated in Render under `DEMO_ADMIN_PASSWORD`.
+
 ---
 
 ## Injury detection

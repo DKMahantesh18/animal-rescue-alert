@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "sqlite:///./app.db"
     SECRET_KEY: str = "super_secure_animal_rescue_secret_key_2026_antigravity"
+    DEMO_ADMIN_PASSWORD: Optional[str] = None
+    FRONTEND_DIST_DIR: Optional[str] = None
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 

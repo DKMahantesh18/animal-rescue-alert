@@ -62,6 +62,7 @@ ml/datasets/processed/*
 !ml/datasets/processed/.gitkeep
 *.onnx
 *.pth
+!backend/app/ml/model/animal_classifier.pth
 *.pt
 !backend/app/ml/injury_model/phone_augmented.pt
 *.pkl
