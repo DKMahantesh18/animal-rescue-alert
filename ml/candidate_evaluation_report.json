@@ -1,0 +1,371 @@
+{
+  "candidate_checkpoint": "ml/models/animal_classifier_sanitized_candidate.pth",
+  "total_images": 1817,
+  "class_names": [
+    "Buffalo",
+    "Cat",
+    "Chicken",
+    "Cow",
+    "Dog",
+    "Donkey",
+    "Duck",
+    "Goat",
+    "Horse",
+    "Pig",
+    "Rabbit",
+    "Sheep"
+  ],
+  "splits": {
+    "train": 1455,
+    "val": 181,
+    "test": 181
+  },
+  "test_accuracy": 0.9669,
+  "classification_report": {
+    "Buffalo": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9
+    },
+    "Cat": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9
+    },
+    "Chicken": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 25
+    },
+    "Cow": {
+      "precision": 1.0,
+      "recall": 0.9231,
+      "f1-score": 0.96,
+      "support": 13
+    },
+    "Dog": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 21
+    },
+    "Donkey": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15
+    },
+    "Duck": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16
+    },
+    "Goat": {
+      "precision": 0.92,
+      "recall": 0.92,
+      "f1-score": 0.92,
+      "support": 25
+    },
+    "Horse": {
+      "precision": 0.7273,
+      "recall": 1.0,
+      "f1-score": 0.8421,
+      "support": 8
+    },
+    "Pig": {
+      "precision": 0.9167,
+      "recall": 0.9167,
+      "f1-score": 0.9167,
+      "support": 12
+    },
+    "Rabbit": {
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1-score": 0.9677,
+      "support": 16
+    },
+    "Sheep": {
+      "precision": 1.0,
+      "recall": 0.9167,
+      "f1-score": 0.9565,
+      "support": 12
+    },
+    "macro avg": {
+      "precision": 0.9637,
+      "recall": 0.9678,
+      "f1-score": 0.9636,
+      "support": 181
+    }
+  },
+  "confusion_matrix": [
+    [
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      25,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      12,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      21,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      15,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      23,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      11,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      15,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      11
+    ]
+  ],
+  "cow_buffalo_confusion": {
+    "cow_as_buffalo": 0,
+    "buffalo_as_cow": 0
+  },
+  "rabbit_buffalo_confusion": {
+    "rabbit_as_buffalo": 0
+  },
+  "sample_misclassifications": [
+    {
+      "true_class": "Sheep",
+      "predicted_class": "Goat",
+      "confidence": 0.7753
+    },
+    {
+      "true_class": "Goat",
+      "predicted_class": "Horse",
+      "confidence": 0.9112
+    },
+    {
+      "true_class": "Cow",
+      "predicted_class": "Goat",
+      "confidence": 0.9415
+    },
+    {
+      "true_class": "Pig",
+      "predicted_class": "Horse",
+      "confidence": 0.8737
+    },
+    {
+      "true_class": "Rabbit",
+      "predicted_class": "Pig",
+      "confidence": 0.5784
+    },
+    {
+      "true_class": "Goat",
+      "predicted_class": "Horse",
+      "confidence": 0.8414
+    }
+  ],
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.1705,
+      "train_acc": 0.6825,
+      "val_loss": 0.3875,
+      "val_acc": 0.884
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3181,
+      "train_acc": 0.9113,
+      "val_loss": 0.2863,
+      "val_acc": 0.9282
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1697,
+      "train_acc": 0.9546,
+      "val_loss": 0.2632,
+      "val_acc": 0.9282
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0982,
+      "train_acc": 0.9698,
+      "val_loss": 0.332,
+      "val_acc": 0.9116
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.08,
+      "train_acc": 0.9773,
+      "val_loss": 0.2729,
+      "val_acc": 0.9282
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0523,
+      "train_acc": 0.9911,
+      "val_loss": 0.2665,
+      "val_acc": 0.9392
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0419,
+      "train_acc": 0.9876,
+      "val_loss": 0.2602,
+      "val_acc": 0.9392
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0411,
+      "train_acc": 0.9924,
+      "val_loss": 0.2617,
+      "val_acc": 0.9392
+    }
+  ]
+}

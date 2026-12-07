@@ -1,0 +1,33 @@
+{
+  "classes": [
+    "bleeding",
+    "cut",
+    "fracture",
+    "infection"
+  ],
+  "num_classes": 4,
+  "id_to_name": {
+    "0": "bleeding",
+    "1": "cut",
+    "2": "fracture",
+    "3": "infection"
+  },
+  "name_to_id": {
+    "bleeding": 0,
+    "cut": 1,
+    "fracture": 2,
+    "infection": 3
+  },
+  "task": "object_detection",
+  "supported_features": [
+    "bounding_boxes",
+    "confidence_scores",
+    "injury_types"
+  ],
+  "unsupported_features": [
+    "anatomical_body_parts",
+    "species_classification"
+  ],
+  "source_dataset": "ksvss-workspace-jko8r/animal-injury-detection-tfejm/9",
+  "license": "CC BY 4.0"
+}

@@ -1,0 +1,348 @@
+# Animal Rescue Alert — Project Guide
+
+> A structured guide to the problem, users, workflows, architecture, data, libraries, and machine-learning models in this repository. This document describes the code currently in the project; where older documentation disagrees with the implementation, the discrepancy is called out explicitly.
+
+## 1. Project at a glance
+
+**Animal Rescue Alert** is a web application for collecting reports of animals in distress and coordinating a response. A citizen can submit a description, photo, and location. Rescue teams can review unassigned reports, accept a case, update its status and location, and share progress with the reporter. Administrators have a separate management view.
+
+The project combines:
+
+- A **React** browser application for citizens, rescue teams, and administrators.
+- A **FastAPI** backend providing REST endpoints and WebSocket tracking.
+- A **SQLite** database accessed through SQLAlchemy.
+- Two separate computer-vision models: one predicts an animal species; the other detects visible injury regions.
+- Geocoding, email, in-app notifications, distance estimates, and rescue timelines.
+
+This is a dispatch and information-support tool. The models do not diagnose an animal or replace professional veterinary judgment.
+
+## 2. Problem statement and objectives
+
+### Problem
+
+When an animal is injured or in danger, useful information can be scattered across calls, messages, and incomplete location descriptions. Responders need a way to receive a consistent report, find the incident, coordinate assignment, and communicate progress.
+
+### Project objectives
+
+1. Make it straightforward for a signed-in citizen to submit an incident.
+2. Capture coordinates and a readable address so the site can be located.
+3. Keep reports, reporter details, assigned teams, and status history in one system.
+4. Help a rescue team find nearby unassigned work and estimate distance and ETA.
+5. Show live team-location updates and incident progress.
+6. Use image models to provide optional species and visible-injury assistance.
+7. Notify the relevant users and teams when reports or statuses change.
+
+## 3. Users and permissions
+
+The application uses three role names in the backend:
+
+| Role | Main use |
+|---|---|
+| `user` | Register, submit incidents, view reports, and follow rescue progress. |
+| `rescue_team` | Review requests, accept assignments, update team/report locations and statuses. |
+| `admin` | Access administrative pages and privileged rescue/team operations. |
+
+Authentication uses an email and password. Passwords are stored as hashes, not as the submitted plain-text password. Successful login returns a bearer JWT; the frontend stores it in browser local storage and sends it in the `Authorization` header on API requests. Protected pages and backend dependencies enforce sign-in and role checks.
+
+The backend startup code also seeds demonstration accounts and sample rescue data when the users table is empty. Treat those as development/demo data, not production credentials or operational team records.
+
+## 4. End-to-end workflow
+
+### 4.1 Citizen reports an incident
+
+1. The citizen signs in and opens the report form.
+2. The browser requests GPS location; if that is unavailable or denied, the form supports manual coordinates/map selection.
+3. The app can reverse-geocode coordinates into a readable address.
+4. The citizen enters a title and description, selects an animal type, and can attach a photo.
+5. The form may call `POST /api/reports/classify` to preview species and injury results.
+6. The final submission is sent as multipart form data to `POST /api/reports`.
+7. The backend validates coordinates and image type/size, saves the photo under the uploads directory, runs available image inference, and persists the report.
+8. The backend records a timeline entry, creates an in-app alert, calculates distances to active teams, and attempts to send an email alert if SMTP is configured.
+9. The frontend opens the created report details page.
+
+### 4.2 Rescue team handles a request
+
+1. A rescue-role user opens the rescue dashboard.
+2. The backend finds or creates that user's team profile.
+3. The team reviews unassigned pending requests. The backend calculates distance from the team's registered base location and estimates an ETA.
+4. The team accepts an available request. The report is linked to the team and its lifecycle begins.
+5. The team can update the mission status and send its current coordinates.
+6. The backend stores location/status data and broadcasts updates to clients watching that report over WebSocket.
+7. The reporter can view the report, timeline, team assignment, and tracking information.
+
+### 4.3 Case completion
+
+Rescue statuses are represented on the report and timeline (for example: reported, accepted/assigned, en route, arrived, in progress, rescued, and closed/completed). Timeline entries give the user a chronological record rather than only the latest status.
+
+## 5. System architecture and repository map
+
+```text
+Browser
+  React + React Router + Axios + Leaflet
+           | REST (/api) and WebSocket (/ws)
+           v
+FastAPI backend
+  routes -> services -> SQLAlchemy models -> SQLite
+           |                         |
+           |                         +-- saved report photos (/uploads)
+           +-- MobileNetV2 species classifier
+           +-- YOLOv8n injury detector
+           +-- geocoding / email notifications
+```
+
+| Path | Responsibility |
+|---|---|
+| `frontend/src/pages/` | Home, login/register, report, map, report detail, rescue dashboard/tracking, profile, and admin pages. |
+| `frontend/src/components/` | Shared navigation, protected routes, report UI, maps, notifications, and status/timeline components. |
+| `frontend/src/services/` | Axios-based API access, split into auth, report, rescue, and notification services. |
+| `frontend/src/context/` | Shared frontend authentication state. |
+| `backend/app/main.py` | Creates the FastAPI application, tables/seeding, mounts uploads and API routers, and defines rescue WebSocket endpoints. |
+| `backend/app/routes/` | HTTP endpoint definitions and request dependencies. |
+| `backend/app/services/` | Business logic for auth, reports, geocoding, notifications, timelines, and WebSockets. |
+| `backend/app/models/` | SQLAlchemy database entities. |
+| `backend/app/schemas/` | Pydantic request/response structures. |
+| `backend/app/ml/` | Backend inference, image preprocessing, and injury-model training utilities. |
+| `backend/app/utils/` | Security helpers, coordinate/distance calculations, and validators. |
+| `backend/tests/` | Backend tests for auth, reports, model inference, notification behavior, geocoding, team assignment, and tracking. |
+| `ml/` | Dataset utilities, standalone model training/evaluation scripts, model artifacts, and reports. |
+| `docs/` | Existing API, architecture, database, and project documentation. |
+| `docker-compose.yml` | Declares backend and frontend services. |
+
+## 6. Backend and API
+
+### Main API groups
+
+The API prefix is `/api`. FastAPI provides interactive OpenAPI documentation at `/docs` when the backend is running.
+
+| Group | Representative endpoints | Purpose |
+|---|---|---|
+| Authentication | `POST /api/auth/register`, `/login`, `/token`; `GET /api/auth/me` | Create accounts, authenticate, and return the current user. |
+| Reports | `POST /api/reports`, `GET /api/reports`, `GET /api/reports/{id}`, `PATCH /api/reports/{id}/status` | Submit, filter, retrieve, and update reports. |
+| Image analysis | `POST /api/reports/classify` | Return species and injury inference for an uploaded image without creating a report. |
+| Address lookup | `GET /api/reports/reverse-geocode?lat=...&lng=...` | Convert GPS coordinates to a readable address. |
+| Report history | `GET /api/reports/{id}/timeline` | Return the incident's chronological status history. |
+| Rescue operations | `/api/rescue/teams`, `/requests`, `/my-requests`, `/active` | List/manage teams and review pending or assigned work. |
+| Assignment and tracking | `/api/rescue/requests/{id}/accept`, `/location`, `/status`, `/tracking`, `/nearby-teams` | Accept cases, publish team location/status, and retrieve tracking/distance details. |
+| Notifications | `/api/notifications`, `/api/notifications/{id}/read`, `/read-all` | Retrieve and mark in-app notifications read. |
+| Live tracking | `/ws/rescue/{report_id}` and `/api/ws/rescue/{report_id}` | Push location and status messages to clients watching a report. |
+
+The exact HTTP methods and response structures are defined in `backend/app/routes/` and `backend/app/schemas/`.
+
+### Data model
+
+| Entity/table | Main information |
+|---|---|
+| `users` | Email, password hash, name, phone, role, and creation time. |
+| `reports` | Title/description, animal type, severity/status, photo path, GPS/address, reporter, assigned team, notification/injury flags, and team tracking timestamps/coordinates. |
+| `rescue_teams` | Team identity/contact, base and current coordinates, operating area, status, and team leader. |
+| `report_timelines` | Report-linked status event, title, description, actor, and timestamp. |
+| `notifications` | Optional user/report links, title/message/type, read state, and timestamp. |
+
+SQLAlchemy defines the relationships and persists the data. The default database URL is SQLite (`sqlite:///./app.db`); the setting can be overridden with environment configuration. Startup creates tables and includes simple schema-migration/seed logic in `main.py`.
+
+### Location and dispatch calculations
+
+- Coordinates are validated before report creation.
+- Reverse geocoding tries Google Maps when a key is configured; it falls back to OpenStreetMap Nominatim.
+- The project uses the **Haversine formula** to estimate straight-line distance between two latitude/longitude points.
+- ETA is a rough distance-based estimate using a default average speed of 35 km/h. It is not a road-routing or traffic-aware ETA.
+- Rescue teams have registered base coordinates and can publish current coordinates for active tracking.
+
+### Notifications and real-time updates
+
+- In-app notifications are stored in the `notifications` table.
+- Email is sent through `fastapi-mail` only when the SMTP settings are configured.
+- The WebSocket manager keeps in-process connections keyed by report ID and broadcasts JSON events such as `location_update` and `status_update`.
+- Images are saved under the backend uploads directory and served by FastAPI at `/uploads`.
+
+## 7. Frontend
+
+The frontend is a single-page application. `React Router` selects pages; the authentication context shares the current user/token; `ProtectedRoute` restricts pages to signed-in users and relevant roles. Feature-specific service modules call the API through a shared Axios instance.
+
+Major user-facing areas:
+
+- **Home and authentication:** landing page, registration, login, and profile.
+- **Citizen reporting:** image preview/analysis, GPS/manual location, address, report submission.
+- **Reports:** report list, filters, details, status, and timeline.
+- **Maps:** report and rescue-team locations using Leaflet.
+- **Rescue operations:** pending requests, assigned requests, team dashboard, and live tracking.
+- **Administration:** admin-only operations and dashboard.
+- **Notifications:** in-app alerts and read/unread state.
+
+During local development Vite runs on port `5173`, proxies `/api`, `/uploads`, and `/ws` to the backend at port `8000`, and serves the React app. `VITE_API_URL` can override the frontend API base URL.
+
+## 8. Machine-learning models
+
+There are **two separate models and tasks**. The species classifier does not detect injuries; the injury model does not identify species.
+
+### 8.1 Animal species classifier — MobileNetV2
+
+| Property | Implementation |
+|---|---|
+| Task | Single-label image classification: choose one species class for the image. |
+| Architecture | PyTorch/Torchvision MobileNetV2 with a replaced final classifier layer. |
+| Classes | Buffalo, Cat, Chicken, Cow, Dog, Donkey, Duck, Goat, Horse, Pig, Rabbit, Sheep. |
+| Inference input | Image bytes -> Pillow RGB conversion -> resize to 224x224 -> tensor -> ImageNet mean/std normalization -> batch dimension. |
+| Inference behavior | Softmax scores select the highest-probability class. The default confidence threshold is 0.40 and is reported as an uncertainty flag; the result is not silently replaced just because it is low-confidence. |
+| Runtime checkpoint | The backend looks for `animal_classifier.pth` in several locations, including `backend/app/ml/model/animal_classifier.pth` and `ml/models/animal_classifier.pth`; the repository currently contains weights at both locations. Class metadata is loaded from the adjacent `class_names.json` when available. |
+| Training script | `ml/train_12_classes.py`. Its default input is `ml/datasets/processed`, and its default output is the candidate checkpoint `ml/models/animal_classifier_candidate.pth`. |
+
+The training script starts with ImageNet-pretrained MobileNetV2 weights, freezes early feature layers and fine-tunes later layers plus a new output head. It applies random crop/flip/rotation/color augmentation during training, uses cross-entropy loss and AdamW, and applies a cosine learning-rate schedule. The default dataset split is 80% training, 10% validation, and 10% test with a fixed seed. The best validation checkpoint is evaluated on the test split and the script writes metrics to `ml/evaluation_report.json`.
+
+**Checkpoint distinction:** a training run writes a *candidate* checkpoint. It does not automatically replace the checkpoint loaded by the backend. A deliberate validation/promotion step is needed to deploy a newly trained candidate.
+
+### 8.2 Visible injury detector — YOLOv8n
+
+| Property | Implementation |
+|---|---|
+| Task | Object detection: find and classify visible injury regions with bounding boxes and confidence scores. |
+| Architecture | Ultralytics YOLOv8n object detector. |
+| Classes | bleeding, cut, fracture, infection (class IDs 0–3 in the supplied metadata). |
+| Runtime checkpoint | `backend/app/ml/injury_model/best.pt`; class metadata is in the neighboring `injury_classes.json`. |
+| Inference | Pillow decodes the uploaded image; YOLO predicts at image size 384. Bounding boxes are returned in pixel and normalized image coordinates. |
+| Confidence | Default detection threshold is 0.15. A detection above threshold means a visible area was detected; no detection does not prove that the animal is uninjured. |
+| Training metadata | `training_config.json` records YOLOv8n base weights, 384 image size, 10 epochs, batch size 16, CPU, and seed 42 for the recorded training run. |
+
+The `/api/reports/classify` response combines the two model outputs. The code maps detected bleeding or fracture to `critical`; other detected injury classes map to `high`; no detected injury defaults to `medium`. This is application logic, not a medical assessment. The report-creation path also calls the models when an image is attached, but stores only selected result fields on the report.
+
+### 8.3 How to interpret model results
+
+- Species prediction, confidence, and injury detection are separate signals.
+- Severity should be verified by a human responder; the injury model detects image patterns, not clinical urgency.
+- A missing/unavailable model can result in a fallback response. “No detection” must not be interpreted as a safety guarantee.
+- The repository includes saved model weights and evaluation artifacts, but dataset coverage, image quality, and test-set representativeness limit what a metric can guarantee in real-world conditions.
+- `ml/README.md` describes an older multi-head species-plus-severity classifier. The current backend instead uses a 12-class MobileNetV2 species classifier and a separate YOLOv8n injury detector.
+
+## 9. Libraries and tools
+
+### Python backend (`backend/requirements.txt`)
+
+| Library | Why it is used |
+|---|---|
+| FastAPI | REST API, dependency injection, file uploads, WebSockets, and OpenAPI docs. |
+| Uvicorn | ASGI server used to run the FastAPI application. |
+| SQLAlchemy | ORM, database engine/session handling, and model relationships. |
+| Pydantic | Request/response validation and serialization. |
+| pydantic-settings | Loads application settings from environment variables and an optional `.env` file. |
+| python-jose[cryptography] | Encodes/decodes signed JWT access tokens. |
+| passlib[bcrypt] | Password hashing and verification. |
+| python-multipart | Parses multipart form data and uploaded files. |
+| Pillow | Decodes and converts uploaded images for model inference. |
+| NumPy | Numeric arrays and tensors/data utilities used by ML components. |
+| fastapi-mail | SMTP email alert delivery. |
+| email-validator | Validates email values used by schemas. |
+| httpx | Async HTTP requests to geocoding providers. |
+| pytest | Backend test runner. |
+
+### Machine learning (`ml/requirements.txt`)
+
+| Library | Why it is used |
+|---|---|
+| PyTorch (`torch`) | Model definition, training, inference tensors, optimization, and checkpoint loading. |
+| Torchvision | MobileNetV2, image-folder dataset loading, and image transforms. |
+| scikit-learn | General ML evaluation/utility dependency for the ML workspace; the 12-class script also computes its displayed metrics directly. |
+| Pillow | Image decoding and preprocessing. |
+| NumPy | Random seeds and numeric utilities in training scripts. |
+| Matplotlib | Plotting/visualization for ML work. |
+| pandas | Tabular data handling for ML/data workflows. |
+| Jupyter | Notebook-based exploration and experimentation. |
+
+The backend code imports **Ultralytics** at runtime for YOLO injury detection, but `ultralytics` is not listed in either checked-in requirements file. Install/pin it in the appropriate environment before relying on injury inference in a fresh setup.
+
+### JavaScript frontend (`frontend/package.json`)
+
+| Library/tool | Why it is used |
+|---|---|
+| React / React DOM | UI components and browser rendering. |
+| React Router DOM | Client-side page navigation. |
+| Axios | HTTP client and request/response interceptors for API calls and auth tokens. |
+| Leaflet / React-Leaflet | Interactive maps and map components. |
+| lucide-react | Icons used in the interface. |
+| Vite / `@vitejs/plugin-react` | Local development server, React integration, and production bundling. |
+| PostCSS / Autoprefixer | CSS processing and vendor-prefix handling. |
+
+### Standard-library modules
+
+The Python code also uses built-in modules such as `os`, `io`, `json`, `logging`, `uuid`, `datetime`, `math`, `typing`, and `contextlib` for file/path handling, image byte streams, IDs, logs, dates, distance calculations, type declarations, and application lifecycle management.
+
+## 10. Configuration and local development
+
+### Backend
+
+From the repository root in PowerShell:
+
+```powershell
+cd backend
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+The README documents `backend\venv` for backend setup. This workspace also contains root `.venv` and `.venv-1` environments; their presence alone does not mean they are selected by VS Code or active in a terminal.
+
+Common settings are read by `backend/app/config.py`: database URL, JWT secret/algorithm/lifetime, upload directory, geocoding keys, SMTP values, rescue-team email recipients, and frontend URL. Provide deployment-specific values through environment configuration; do not use development/demo secrets in production.
+
+### Frontend
+
+In another terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The backend API runs at `http://localhost:8000`; API docs are at `http://localhost:8000/docs`.
+
+### Docker note
+
+`docker-compose.yml` declares backend and frontend builds that reference `backend/Dockerfile` and `frontend/Dockerfile`. Those Dockerfiles were not present in the inspected project tree, so the compose build configuration needs to be checked/added before relying on Docker deployment.
+
+## 11. Testing and quality checks
+
+Backend tests are under `backend/tests/`. They cover:
+
+- Authentication and rescue-role access.
+- Report creation, filtering, image upload/validation, and coordinates.
+- Species and injury model integration and selected inference regressions.
+- Geocoding selection and fallback.
+- Team assignment, distance/ETA, rescue status, and timelines.
+- Notifications and WebSocket tracking.
+
+Run the backend tests from the `backend` directory:
+
+```powershell
+pytest
+```
+
+Frontend package scripts include:
+
+```powershell
+npm run build
+npm run lint
+```
+
+## 12. Current limitations and implementation caveats
+
+1. **Not a clinical system:** AI outputs are visual assistance only; they cannot establish health, injury absence, or medical severity.
+2. **Distance/ETA is approximate:** Haversine distance is straight-line distance and the ETA uses a fixed average speed rather than road networks or traffic.
+3. **External services need configuration:** Google geocoding and SMTP email depend on keys/credentials. Nominatim is the geocoding fallback.
+4. **Model installation dependency:** YOLO inference uses Ultralytics, which is not declared in the requirements files.
+5. **Old ML documentation:** `ml/README.md` describes a model pipeline that does not match the current backend's two-model implementation.
+6. **Docker build files:** Compose references Dockerfiles that were not present in the inspected tree.
+7. **Development-oriented initialization:** startup creates tables, performs simple schema changes, seeds demo data, and includes hard-coded demo coordinates. Review these behaviors before production deployment.
+8. **WebSocket process scope:** the connection manager stores connections in application memory; a multi-worker/multi-instance deployment would need shared pub/sub or another coordination layer for cross-process broadcasts.
+
+## 13. Glossary
+
+| Term | Meaning in this project |
+|---|---|
+| API | Backend interface used by the browser to submit and retrieve data. |
+| JWT | Signed token used to authenticate subsequent API requests. |
+| Reverse geocoding | Converting latitude/longitude into a human-readable address. |
+| Haversine formula | Great-circle/straight-line distance calculation between GPS coordinates. |
+| Classification | Assigning one image-level label, used here for animal species. |
+| Object detection | Finding and labeling regions within an image, used here for visible injuries. |
+| Confidence threshold | Minimum prediction score for the detector to return a bounding-box result. |
+| Timeline event | A timestamped milestone in a report's rescue lifecycle. |
+| WebSocket | Long-lived connection used to push live tracking/status messages to the browser. |

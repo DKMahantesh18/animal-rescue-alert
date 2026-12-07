@@ -1,0 +1,14 @@
+{
+  "base_model": "yolov8n.pt",
+  "dataset_yaml": "C:\\Users\\Lenovo\\OneDrive\\Desktop\\PROJECT\\animal-rescue-alert\\backend\\app\\ml\\data\\processed\\injury_detection_v9\\data.yaml",
+  "imgsz": 384,
+  "epochs": 10,
+  "batch_size": 16,
+  "device": "cpu",
+  "optimizer": "auto",
+  "lr0": 0.01,
+  "patience": 5,
+  "workers": 2,
+  "cache": true,
+  "seed": 42
+}

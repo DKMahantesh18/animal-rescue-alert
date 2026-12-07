@@ -1,0 +1,10 @@
+path: C:/Users/Lenovo/OneDrive/Desktop/PROJECT/animal-rescue-alert/backend/app/ml/data/processed/injury_detection_v9
+train: train/images
+val: val/images
+test: test/images
+nc: 4
+names:
+- bleeding
+- cut
+- fracture
+- infection

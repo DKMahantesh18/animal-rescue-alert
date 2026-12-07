@@ -1,0 +1,15 @@
+names:
+- bleeding
+- cut
+- fracture
+- infection
+nc: 4
+roboflow:
+  license: CC BY 4.0
+  project: animal-injury-detection-tfejm
+  url: https://universe.roboflow.com/ksvss-workspace-jko8r/animal-injury-detection-tfejm/dataset/9
+  version: 9
+  workspace: ksvss-workspace-jko8r
+test: ../test/images
+train: ../train/images
+val: ../valid/images

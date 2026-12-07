@@ -1,0 +1,411 @@
+{
+  "total_images": 1729,
+  "class_names": [
+    "Buffalo",
+    "Cat",
+    "Chicken",
+    "Cow",
+    "Dog",
+    "Donkey",
+    "Duck",
+    "Goat",
+    "Horse",
+    "Pig",
+    "Rabbit",
+    "Sheep"
+  ],
+  "splits": {
+    "train": 1385,
+    "val": 172,
+    "test": 172
+  },
+  "test_accuracy": 0.9419,
+  "classification_report": {
+    "Buffalo": {
+      "precision": 0.9412,
+      "recall": 1.0,
+      "f1-score": 0.9697,
+      "support": 16
+    },
+    "Cat": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 14
+    },
+    "Chicken": {
+      "precision": 0.9091,
+      "recall": 0.9091,
+      "f1-score": 0.9091,
+      "support": 22
+    },
+    "Cow": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10
+    },
+    "Dog": {
+      "precision": 1.0,
+      "recall": 0.9286,
+      "f1-score": 0.963,
+      "support": 14
+    },
+    "Donkey": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 11
+    },
+    "Duck": {
+      "precision": 0.9412,
+      "recall": 0.9412,
+      "f1-score": 0.9412,
+      "support": 17
+    },
+    "Goat": {
+      "precision": 0.8571,
+      "recall": 0.6667,
+      "f1-score": 0.75,
+      "support": 9
+    },
+    "Horse": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1-score": 0.8889,
+      "support": 12
+    },
+    "Pig": {
+      "precision": 1.0,
+      "recall": 0.9524,
+      "f1-score": 0.9756,
+      "support": 21
+    },
+    "Rabbit": {
+      "precision": 0.9333,
+      "recall": 0.9333,
+      "f1-score": 0.9333,
+      "support": 15
+    },
+    "Sheep": {
+      "precision": 0.9091,
+      "recall": 0.9091,
+      "f1-score": 0.9091,
+      "support": 11
+    },
+    "macro avg": {
+      "precision": 0.9409,
+      "recall": 0.9367,
+      "f1-score": 0.9367,
+      "support": 172
+    }
+  },
+  "confusion_matrix": [
+    [
+      16,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      14,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      13,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      11,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      2,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      12,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      14,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      10
+    ]
+  ],
+  "sample_misclassifications": [
+    {
+      "true_class": "Dog",
+      "predicted_class": "Duck",
+      "confidence": 0.6249
+    },
+    {
+      "true_class": "Pig",
+      "predicted_class": "Chicken",
+      "confidence": 0.5779
+    },
+    {
+      "true_class": "Goat",
+      "predicted_class": "Horse",
+      "confidence": 0.6637
+    },
+    {
+      "true_class": "Rabbit",
+      "predicted_class": "Buffalo",
+      "confidence": 0.4629
+    },
+    {
+      "true_class": "Chicken",
+      "predicted_class": "Rabbit",
+      "confidence": 0.8114
+    },
+    {
+      "true_class": "Duck",
+      "predicted_class": "Chicken",
+      "confidence": 0.4996
+    },
+    {
+      "true_class": "Goat",
+      "predicted_class": "Horse",
+      "confidence": 0.444
+    },
+    {
+      "true_class": "Goat",
+      "predicted_class": "Sheep",
+      "confidence": 0.392
+    },
+    {
+      "true_class": "Sheep",
+      "predicted_class": "Goat",
+      "confidence": 0.7153
+    },
+    {
+      "true_class": "Chicken",
+      "predicted_class": "Horse",
+      "confidence": 0.8682
+    }
+  ],
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.2252,
+      "train_acc": 0.6412,
+      "val_loss": 0.4486,
+      "val_acc": 0.8605
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3662,
+      "train_acc": 0.8852,
+      "val_loss": 0.3716,
+      "val_acc": 0.8895
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2211,
+      "train_acc": 0.9386,
+      "val_loss": 0.3414,
+      "val_acc": 0.9012
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1645,
+      "train_acc": 0.948,
+      "val_loss": 0.4122,
+      "val_acc": 0.8953
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1537,
+      "train_acc": 0.9502,
+      "val_loss": 0.29,
+      "val_acc": 0.9012
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.1114,
+      "train_acc": 0.9697,
+      "val_loss": 0.3166,
+      "val_acc": 0.907
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0649,
+      "train_acc": 0.9791,
+      "val_loss": 0.3611,
+      "val_acc": 0.907
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0504,
+      "train_acc": 0.9877,
+      "val_loss": 0.351,
+      "val_acc": 0.907
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.047,
+      "train_acc": 0.987,
+      "val_loss": 0.3116,
+      "val_acc": 0.9186
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0402,
+      "train_acc": 0.9892,
+      "val_loss": 0.2994,
+      "val_acc": 0.9186
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0301,
+      "train_acc": 0.9942,
+      "val_loss": 0.313,
+      "val_acc": 0.9128
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0279,
+      "train_acc": 0.9957,
+      "val_loss": 0.3081,
+      "val_acc": 0.9186
+    }
+  ]
+}
